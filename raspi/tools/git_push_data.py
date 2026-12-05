@@ -77,11 +77,13 @@ def _run(cmd: list[str], timeout: int = LOCAL_TIMEOUT, check: bool = True,
                            text=True, timeout=timeout, env=env)
     except subprocess.TimeoutExpired:
         raise GitError(f"git {cmd[0]} タイムアウト({timeout}s)")
-    out = (r.stdout + r.stderr).strip()
+    out, err = r.stdout.strip(), r.stderr.strip()
     if secret:
-        out = out.replace(secret, "***")
+        out, err = out.replace(secret, "***"), err.replace(secret, "***")
     if check and r.returncode != 0:
-        raise GitError(f"git {cmd[0]} 失敗: {out[-500:]}")
+        raise GitError(f"git {cmd[0]} 失敗: {(out + chr(10) + err).strip()[-500:]}")
+    # 戻り値は stdout のみ。stderr には CRLF 警告などが出るため、
+    # 混ぜるとファイル名として誤解釈する（2026-12-05 デプロイ直後に発生）
     return out
 
 

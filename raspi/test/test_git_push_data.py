@@ -27,7 +27,8 @@ open(os.path.join(OT, "raspi/code.py"), "w").write("v=1\n")
 for c in ["git add -A", 'git -c user.name=t -c user.email=t@t commit -qm init', f'git remote add origin "{REM}"', "git push -q origin main"]:
     sh(c, OT)
 sh(f'git clone -q "{REM}" pi', W)
-for c in ["git config user.name pi", "git config user.email pi@x"]: sh(c, PI)
+# Pi (Linux) と同じく改行変換なし → CRLF 警告が stderr に出る状態で検証する
+for c in ["git config user.name pi", "git config user.email pi@x", "git config core.autocrlf false"]: sh(c, PI)
 
 def remote_status(n):  # API での status.json 更新を模擬
     sh("git fetch -q origin && git reset -q --hard origin/main", OT)
@@ -40,9 +41,18 @@ spec = importlib.util.spec_from_file_location("gp", os.path.join(TOOLS, "git_pus
 gp = importlib.util.module_from_spec(spec); spec.loader.exec_module(gp)
 gp._REPO_ROOT = PI; gp._load_token = lambda: "TOKEN"; gp._auth_url = lambda t: REM
 
+# 0. _run は stdout のみ返す（stderr の CRLF 警告をファイル名と誤解釈した 2026-12-05 のバグ）
+_orig_sp_run = gp.subprocess.run
+gp.subprocess.run = lambda *a, **k: subprocess.CompletedProcess(a, 0, "data/x.csv\n",
+    "warning: in the working copy of 'data/x.csv', CRLF will be replaced by LF")
+_r = gp._run(["diff", "--name-only"])
+gp.subprocess.run = _orig_sp_run
+print(("PASS " if _r == "data/x.csv" else "FAIL ") + "0 _runはstdoutのみ返す")
+_stdout_ok = _r == "data/x.csv"
+
 def remote_csv(): return sh("git show main:data/2026_11.csv", REM)[1]
 def remote_status_v(): return sh("git show main:data/status.json", REM)[1]
-ok = True
+ok = _stdout_ok
 def check(name, cond):
     global ok; ok &= bool(cond); print(("PASS " if cond else "FAIL ") + name)
 
