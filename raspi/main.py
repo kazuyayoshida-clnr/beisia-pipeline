@@ -161,7 +161,12 @@ def setup():
     GPIO.setup(DAEMON_LED_GPIO, GPIO.OUT, initial=GPIO.LOW)
     GPIO.setup(API_LED_GPIO,    GPIO.OUT, initial=GPIO.LOW)
     GPIO.output(DAEMON_LED_GPIO, True)
-    log("GPIO セットアップ完了")
+    # 全リレーを OFF で初期化してから設定を適用する
+    # （自動モードのユニットは閾値を超えるまで書き込まれず、起動直後のピン状態が不定になるため）
+    for unit in UNITS.values():
+        write_relay_module(unit["relay_gpio"], False)
+        unit["relay_state"] = False
+    log("GPIO セットアップ完了（全リレー OFF）")
     load_process_config()
 
 
