@@ -36,6 +36,7 @@ UNITS = {
         ],
         # 運転設定（process_config.json から反映）
         "label":          "",
+        "csv_name":       "AC-01",   # CSV の列名（Web の表示名と同じ。固定）
         "temp_on":        None,
         "temp_off":       None,
         "mode":           None,
@@ -54,6 +55,7 @@ UNITS = {
             {"id": "28-000000c8d3db", "name": "sensor_B2", "role": "吸気部温度"},
         ],
         "label":          "",
+        "csv_name":       "AC-02",   # CSV の列名（Web の表示名と同じ。固定）
         "temp_on":        None,
         "temp_off":       None,
         "mode":           None,
@@ -71,6 +73,7 @@ UNITS = {
             {"id": "28-000000cb8154", "name": "sensor_C2", "role": "吸気部温度"},
         ],
         "label":          "",
+        "csv_name":       "AC-03",   # CSV の列名（Web の表示名と同じ。固定）
         "temp_on":        None,
         "temp_off":       None,
         "mode":           None,
@@ -88,6 +91,7 @@ UNITS = {
             {"id": "28-000000c9ac5f", "name": "sensor_D2", "role": "吸気部温度"},
         ],
         "label":          "",
+        "csv_name":       "AC-04",   # CSV の列名（Web の表示名と同じ。固定）
         "temp_on":        None,
         "temp_off":       None,
         "mode":           None,
@@ -105,6 +109,7 @@ UNITS = {
             {"id": "28-000000c98317", "name": "sensor_E1", "role": "吸気部温度"},
         ],
         "label":          "",
+        "csv_name":       "AC-05",   # CSV の列名（Web の表示名と同じ。固定）
         "temp_on":        None,
         "temp_off":       None,
         "mode":           None,
@@ -121,6 +126,7 @@ UNITS = {
             {"id": "28-000000ca859a", "name": "sensor_E2", "role": "吸気部温度"},
         ],
         "label":          "",
+        "csv_name":       "AC-06",   # CSV の列名（Web の表示名と同じ。固定）
         "temp_on":        None,
         "temp_off":       None,
         "mode":           None,
@@ -138,6 +144,7 @@ UNITS = {
             {"id": "28-000000cc32ac", "name": "sensor_G1", "role": "気温"},
         ],
         "label":          "",
+        "csv_name":       "AC-07",   # CSV の列名（Web の表示名と同じ。固定）
         "temp_on":        None,
         "temp_off":       None,
         "mode":           None,
@@ -155,6 +162,7 @@ UNITS = {
             {"id": "28-000000cc64ca", "name": "sensor_F2", "role": "吸気部温度"},
         ],
         "label":          "",
+        "csv_name":       "AC-08",   # CSV の列名（Web の表示名と同じ。固定）
         "temp_on":        None,
         "temp_off":       None,
         "mode":           None,
