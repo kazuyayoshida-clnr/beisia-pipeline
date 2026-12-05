@@ -122,7 +122,7 @@ def load_process_config():
     config = fetch_process_config()
     source = "GitHub"
     if config is None:
-        with open(_PROCESS_CONFIG_PATH) as f:
+        with open(_PROCESS_CONFIG_PATH, encoding="utf-8") as f:
             config = json.load(f)
         source = "ローカル"
     log(f"起動時 config ({source}) v{config.get('version')} を適用")
