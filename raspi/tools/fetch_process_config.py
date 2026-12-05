@@ -15,6 +15,7 @@ _PATH  = "raspi/config/process_config.json"
 _CONFIG_PATH = os.path.join(os.path.dirname(__file__), "../config/config.json")
 
 _etag: str | None = None
+HTTP_TIMEOUT = 15  # 秒。通信不調時にメインループ（電磁弁制御）が固まらないように
 
 
 def _load_token() -> str | None:
@@ -47,7 +48,7 @@ def fetch_process_config() -> dict | None:
         req.add_header("If-None-Match", _etag)
 
     try:
-        with urllib.request.urlopen(req) as res:
+        with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as res:
             _etag = res.headers.get("ETag")
             data  = json.loads(res.read())
             return json.loads(base64.b64decode(data["content"].replace("\n", "")))

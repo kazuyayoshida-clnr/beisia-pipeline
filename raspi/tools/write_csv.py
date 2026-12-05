@@ -77,3 +77,8 @@ def append_csv(units: dict, data_dir: str):
         if write_header:
             writer.writerow(expected_headers)
         writer.writerow(_get_row(units, now))
+        # 停電時に書きかけの行が NUL で埋まるのを防ぐため、毎回ディスクへ確実に書き込む
+        # （2026-11-12 の停電で NUL 行が混入した）
+        f.flush()
+        os.fsync(f.fileno())
+    return now

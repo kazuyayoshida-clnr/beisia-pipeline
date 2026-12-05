@@ -288,7 +288,12 @@
         <span class="status-label">気温</span>
         <span id="airTempText">---</span>℃
       </div>
+      <div class="status-item">
+        <span class="status-label">CSV送信</span>
+        <span class="dot" id="dataPushDot"></span><span id="dataPushText">---</span>
+      </div>
     </div>
+    <div id="healthWarn" class="msg err" style="display:none; margin-top:8px; white-space:pre-line;"></div>
   </div>
 
   <!-- フロアマップ -->
@@ -594,6 +599,44 @@
       });
     }
 
+    // CSV 送信・記録の健全性表示（2026-11 に CSV 送信が1か月止まっても気づけなかった反省から）
+    const DATA_PUSH_STALE_MS  = 3 * 60 * 60 * 1000;   // 最終送信成功から3時間で警告
+    const CSV_RECORD_STALE_MS = 10 * 60 * 1000;       // 最終記録から10分で警告
+    function renderHealth(status) {
+      const dev  = status?.device || {};
+      const dp   = dev.data_push;
+      const dot  = document.getElementById('dataPushDot');
+      const txt  = document.getElementById('dataPushText');
+      const warn = document.getElementById('healthWarn');
+      const issues = [];
+      const ago = t => t ? Math.round((Date.now() - new Date(t).getTime()) / 60000) : null;
+
+      if (!dp) {
+        dot.className = 'dot';
+        txt.textContent = '不明（旧バージョン）';
+      } else {
+        const okAge = dp.last_success_at ? Date.now() - new Date(dp.last_success_at).getTime() : Infinity;
+        const startedAge = dev.started_at ? Date.now() - new Date(dev.started_at).getTime() : Infinity;
+        const stale = okAge > DATA_PUSH_STALE_MS && startedAge > DATA_PUSH_STALE_MS;
+        const bad   = stale || dp.consecutive_failures > 0;
+        dot.className   = 'dot ' + (bad ? 'offline' : 'online');
+        txt.textContent = dp.last_success_at ? `${dp.last_success_at.replace('T',' ').slice(0,16)} 成功` : '未送信';
+        if (dp.consecutive_failures > 0)
+          issues.push(`CSV送信が連続${dp.consecutive_failures}回失敗しています: ${dp.last_error || ''}`);
+        if (stale)
+          issues.push(`CSV送信が${Math.round(okAge / 3600000)}時間以上成功していません（ダウンロードできるデータが古い可能性）`);
+      }
+      if (dev.csv_last_record_at !== undefined) {
+        const recAge = dev.csv_last_record_at ? Date.now() - new Date(dev.csv_last_record_at).getTime() : Infinity;
+        if (recAge > CSV_RECORD_STALE_MS)
+          issues.push(dev.csv_last_record_at
+            ? `CSV記録が${ago(dev.csv_last_record_at)}分間止まっています`
+            : 'CSV記録がまだ行われていません');
+      }
+      warn.style.display = issues.length ? 'block' : 'none';
+      warn.textContent   = issues.map(s => '⚠ ' + s).join('\n');
+    }
+
     function renderStatus(status) {
       if (!status) {
         document.getElementById('onlineDot').className     = 'dot offline';
@@ -610,6 +653,7 @@
       document.getElementById('onlineText').textContent = online ? 'オンライン' : 'オフライン（通信停止の可能性）';
       document.getElementById('updatedAt').textContent  = status.updated_at;
       updateElapsed();
+      renderHealth(status);
 
       if (online) {
         updateTemperatureDisplay(status);

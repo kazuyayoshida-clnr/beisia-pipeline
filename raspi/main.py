@@ -3,7 +3,7 @@ import json
 import os
 import threading
 import time
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from config.units import UNITS
 from config.data_config import (
     CONTROL_INTERVAL, CONFIG_POLL_INTERVAL, RECORD_INTERVAL,
@@ -14,7 +14,7 @@ from tools.write_relay_module import write_relay_module
 from tools.write_csv import append_csv
 from tools.fetch_process_config import fetch_process_config
 from tools.push_status_json import push_status_json
-from tools.git_push_data import git_push_data
+from tools import git_push_data as data_push
 
 _PROCESS_CONFIG_PATH = os.path.join(os.path.dirname(__file__), "config/process_config.json")
 _DATA_DIR            = os.path.join(os.path.dirname(__file__), "../data")
@@ -25,6 +25,9 @@ API_LED_GPIO    = 27
 _applied_version: int       = 0
 _pending_config:  dict | None = None
 _api_led_stop:    threading.Event | None = None
+_JST              = timezone(timedelta(hours=9))
+_started_at:      str = datetime.now(_JST).isoformat(timespec="seconds")
+_csv_last_record: str | None = None
 
 
 def log(msg):
@@ -95,7 +98,7 @@ def _apply_units_config(config: dict, apply_manual: bool = True):
         unit["manual_command"] = cfg["manual_command"]
         unit["control_sensor"] = cfg.get("control_sensor", "銅管部温度")
 
-        # 手動モード: manual_command を即時適用（起動時は常にOFF）
+        # 手動モード: manual_command を即時適用
         if new_mode == "manual":
             state = (cfg["manual_command"] == "ON") and apply_manual
             write_relay_module(unit["relay_gpio"], state)
@@ -108,10 +111,22 @@ def _apply_units_config(config: dict, apply_manual: bool = True):
 
 
 def load_process_config():
-    """起動時: ローカルの process_config.json を読み込む（手動コマンドは適用しない）。"""
-    with open(_PROCESS_CONFIG_PATH) as f:
-        config = json.load(f)
-    _apply_units_config(config, apply_manual=False)
+    """
+    起動時: 設定を読み込み、手動コマンドも含めて適用する。
+
+    以前は起動時に手動コマンドを適用せず常にOFFにしていたが、config の version が
+    変わらない限り再適用されないため、停電・再起動後に「Web上は手動ON / 実機はOFF」の
+    食い違いが続いた（2026-11-12 停電後〜12-05）。
+    GitHub 上の最新 config を優先し、取得できなければローカルの process_config.json を使う。
+    """
+    config = fetch_process_config()
+    source = "GitHub"
+    if config is None:
+        with open(_PROCESS_CONFIG_PATH) as f:
+            config = json.load(f)
+        source = "ローカル"
+    log(f"起動時 config ({source}) v{config.get('version')} を適用")
+    _apply_units_config(config, apply_manual=True)
 
 
 def check_and_apply_config():
@@ -197,8 +212,23 @@ def control_units():
 
 
 def record_csv():
-    append_csv(UNITS, _DATA_DIR)
-    log("CSV 記録完了")
+    global _csv_last_record
+    try:
+        now = append_csv(UNITS, _DATA_DIR)
+        _csv_last_record = now.astimezone(_JST).isoformat(timespec="seconds")
+        log("CSV 記録完了")
+    except Exception as e:
+        # CSV 書き込み失敗で制御ループごと落ちないようにする（status.json で検知可能）
+        log(f"CSV 記録失敗: {e}")
+
+
+def _device_info() -> dict:
+    """status.json に載せる稼働状況（Web アプリでの異常表示に使う）。"""
+    return {
+        "started_at":         _started_at,
+        "csv_last_record_at": _csv_last_record,
+        "data_push":          dict(data_push.last_result),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -249,19 +279,16 @@ def main():
                 log("----status push----")
                 start_api_led()
                 try:
-                    push_status_json(UNITS, _applied_version)
+                    push_status_json(UNITS, _applied_version, _device_info())
                 finally:
                     stop_api_led()
 
             # ⑤ CSV git push（DATA_PUSH_INTERVAL）
+            #    fetch に時間がかかっても制御を止めないよう別スレッドで実行する
             if now - last_data_push >= DATA_PUSH_INTERVAL:
                 last_data_push = now
-                log("----git push----")
-                start_api_led()
-                try:
-                    git_push_data()
-                finally:
-                    stop_api_led()
+                log("----git push (background)----")
+                data_push.git_push_data_async()
 
             time.sleep(0.1)
 

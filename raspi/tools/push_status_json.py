@@ -15,6 +15,7 @@ _REPO  = "beisia-pipeline"
 _PATH  = "data/status.json"
 _CONFIG_PATH = os.path.join(os.path.dirname(__file__), "../config/config.json")
 _JST = timezone(timedelta(hours=9))
+HTTP_TIMEOUT = 15  # 秒。通信不調時にメインループ（電磁弁制御）が固まらないように
 
 
 def _load_token() -> str | None:
@@ -30,7 +31,7 @@ def _get_sha(url: str, token: str) -> str | None:
     req.add_header("Authorization", f"Bearer {token}")
     req.add_header("Accept", "application/vnd.github+json")
     try:
-        with urllib.request.urlopen(req) as res:
+        with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as res:
             return json.loads(res.read()).get("sha")
     except urllib.error.HTTPError as e:
         if e.code == 404:
@@ -38,11 +39,13 @@ def _get_sha(url: str, token: str) -> str | None:
         raise
 
 
-def _build_status(units: dict, applied_version: int) -> dict:
+def _build_status(units: dict, applied_version: int, device: dict | None = None) -> dict:
     return {
         "updated_at": datetime.now(_JST).isoformat(timespec="seconds"),
         "device": {
-            "applied_config_version": applied_version
+            "applied_config_version": applied_version,
+            # started_at / csv_last_record_at / data_push など（main.py から渡される）
+            **(device or {}),
         },
         "air_temperature": units.get("G", {}).get("気温"),
         "units": {
@@ -59,13 +62,14 @@ def _build_status(units: dict, applied_version: int) -> dict:
     }
 
 
-def push_status_json(units: dict, applied_version: int) -> bool:
+def push_status_json(units: dict, applied_version: int, device: dict | None = None) -> bool:
     """
     UNITS の現在状態を status.json として GitHub に書き込む。
 
     Args:
         units:           UNITS dict
         applied_version: 現在適用済みの config バージョン
+        device:          status.json の device に追加する情報（起動時刻・CSV push 結果など）
 
     Returns:
         成功時 True、失敗時 False
@@ -83,7 +87,7 @@ def push_status_json(units: dict, applied_version: int) -> bool:
         print(f"[push_status] sha取得エラー: {e}")
         return False
 
-    status  = _build_status(units, applied_version)
+    status  = _build_status(units, applied_version, device)
     content = base64.b64encode(
         json.dumps(status, ensure_ascii=False, indent=2).encode()
     ).decode()
@@ -98,7 +102,7 @@ def push_status_json(units: dict, applied_version: int) -> bool:
     req.add_header("Content-Type", "application/json")
 
     try:
-        with urllib.request.urlopen(req):
+        with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT):
             print("[push_status] 更新完了")
             return True
     except urllib.error.HTTPError as e:
