@@ -1,42 +1,42 @@
 {
-  "updated_at": "2026-12-11T17:43:24+09:00",
+  "updated_at": "2026-12-11T17:43:37+09:00",
   "device": {
     "applied_config_version": 123,
     "started_at": "2026-12-06T01:27:59+09:00",
     "csv_last_record_at": "2026-12-11T17:43:10+09:00",
     "data_push": {
-      "last_attempt_at": "2026-12-11T16:43:22+09:00",
+      "last_attempt_at": "2026-12-11T17:43:25+09:00",
       "last_success_at": "2026-12-11T16:43:27+09:00",
-      "last_error": null,
-      "consecutive_failures": 0
+      "last_error": "AD.lock': File exists.\n\nAnother git process seems to be running in this repository, e.g.\nan editor opened by 'git commit'. Please make sure all processes\nare terminated then try again. If it still fails, a git process\nmay have crashed in this repository earlier:\nremove the file manually to continue.",
+      "consecutive_failures": 1
     }
   },
-  "air_temperature": 11.625,
+  "air_temperature": 11.687,
   "units": {
     "A": {
-      "temperature": 47.687,
+      "temperature": 47.437,
       "intake_temperature": 11.812,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
     },
     "B": {
-      "temperature": 29.0,
-      "intake_temperature": 11.625,
+      "temperature": 29.625,
+      "intake_temperature": 11.687,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
     },
     "C": {
-      "temperature": 27.812,
+      "temperature": 27.75,
       "intake_temperature": 12.312,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
     },
     "D": {
-      "temperature": 51.375,
-      "intake_temperature": 12.562,
+      "temperature": 51.812,
+      "intake_temperature": 12.625,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
@@ -50,7 +50,7 @@
     },
     "F": {
       "temperature": null,
-      "intake_temperature": 11.875,
+      "intake_temperature": 11.937,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
@@ -64,7 +64,7 @@
     },
     "H": {
       "temperature": null,
-      "intake_temperature": 12.562,
+      "intake_temperature": 12.687,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
