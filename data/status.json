@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-22T10:47:38+09:00",
+  "updated_at": "2026-12-22T10:47:51+09:00",
   "device": {
     "applied_config_version": 123,
     "started_at": "2026-12-06T01:27:59+09:00",
-    "csv_last_record_at": "2026-12-22T10:46:43+09:00",
+    "csv_last_record_at": "2026-12-22T10:47:50+09:00",
     "data_push": {
       "last_attempt_at": "2026-12-22T10:11:58+09:00",
       "last_success_at": "2026-12-22T10:12:04+09:00",
@@ -11,32 +11,32 @@
       "consecutive_failures": 0
     }
   },
-  "air_temperature": 2.5,
+  "air_temperature": 2.437,
   "units": {
     "A": {
-      "temperature": 41.937,
-      "intake_temperature": 4.687,
+      "temperature": 43.437,
+      "intake_temperature": 4.5,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
     },
     "B": {
-      "temperature": 20.5,
+      "temperature": 20.625,
       "intake_temperature": 6.25,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
     },
     "C": {
-      "temperature": 22.375,
-      "intake_temperature": 5.437,
+      "temperature": 22.625,
+      "intake_temperature": 5.25,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
     },
     "D": {
-      "temperature": 25.75,
-      "intake_temperature": 4.5,
+      "temperature": 26.125,
+      "intake_temperature": 4.437,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
@@ -50,21 +50,21 @@
     },
     "F": {
       "temperature": null,
-      "intake_temperature": 1.937,
+      "intake_temperature": 2.0,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
     },
     "G": {
       "temperature": null,
-      "intake_temperature": 3.5,
+      "intake_temperature": 3.437,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
     },
     "H": {
       "temperature": null,
-      "intake_temperature": 3.875,
+      "intake_temperature": 3.812,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
