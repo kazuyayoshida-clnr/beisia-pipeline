@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-27T06:26:13+09:00",
+  "updated_at": "2026-12-27T06:26:26+09:00",
   "device": {
     "applied_config_version": 123,
     "started_at": "2026-12-06T01:27:59+09:00",
-    "csv_last_record_at": "2026-12-27T06:25:20+09:00",
+    "csv_last_record_at": "2026-12-27T06:26:26+09:00",
     "data_push": {
       "last_attempt_at": "2026-12-27T06:25:22+09:00",
       "last_success_at": "2026-12-27T06:25:28+09:00",
@@ -11,32 +11,32 @@
       "consecutive_failures": 0
     }
   },
-  "air_temperature": -2.5,
+  "air_temperature": -2.562,
   "units": {
     "A": {
       "temperature": 13.562,
-      "intake_temperature": -1.937,
+      "intake_temperature": -2.0,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
     },
     "B": {
-      "temperature": 10.75,
-      "intake_temperature": -2.687,
+      "temperature": 11.375,
+      "intake_temperature": -2.75,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
     },
     "C": {
-      "temperature": 10.875,
-      "intake_temperature": -1.875,
+      "temperature": 11.062,
+      "intake_temperature": -1.937,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
     },
     "D": {
-      "temperature": 17.125,
-      "intake_temperature": -1.125,
+      "temperature": 17.0,
+      "intake_temperature": -1.25,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
@@ -50,21 +50,21 @@
     },
     "F": {
       "temperature": null,
-      "intake_temperature": -1.312,
+      "intake_temperature": -1.25,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
     },
     "G": {
       "temperature": null,
-      "intake_temperature": -2.0,
+      "intake_temperature": -1.875,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
     },
     "H": {
       "temperature": null,
-      "intake_temperature": -0.937,
+      "intake_temperature": -1.0,
       "mode": "manual",
       "relay_actual": "OFF",
       "sensor_ok": true
